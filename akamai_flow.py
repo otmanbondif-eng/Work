@@ -18,7 +18,7 @@ def main():
             locale="en-US",
         )
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        stealth_sync(page)
+     Stealth().apply_stealth_sync(page)
 
         def on_request(req):
             u = req.url
