@@ -22,6 +22,8 @@ def main():
 
         def on_request(req):
             u = req.url
+            if "ionizhyqudl.link" in u:
+                print("REQ:", u[:120])
             if "ionizhyqudl.link/entry?params=" in u and not captured["entry"]:
                 captured["entry"] = u
                 print("ENTRY FOUND:", u[:120])
@@ -30,36 +32,45 @@ def main():
                 print("JS FOUND:", u)
 
         page.on("request", on_request)
-        page.goto(MELBET_URL, wait_until="domcontentloaded", timeout=90000)
-        page.wait_for_timeout(8000)
+        page.goto(MELBET_URL, wait_until="networkidle", timeout=90000)
+        page.wait_for_timeout(10000)
+        print("TITLE:", page.title())
+        print("URL:", page.url)
 
-        for label in ["Play", "DEMO", "Demo"]:
+        # محاولة الضغط على أي زر يشبه Play أو Demo
+        for label in ["Play", "DEMO", "Demo", "PLAY"]:
             try:
-                btn = page.get_by_text(label, exact=False).first
-                if btn.is_visible(timeout=2000):
-                    btn.click()
-                    page.wait_for_timeout(10000)
+                btns = page.get_by_text(label, exact=False)
+                count = btns.count()
+                print(f"Found {count} buttons for {label}")
+                if count > 0:
+                    btns.first.click()
+                    print(f"Clicked {label}")
+                    page.wait_for_timeout(15000)
                     break
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"Click {label} error:", e)
 
         page.wait_for_timeout(15000)
         cookies = ctx.cookies()
         abck = next((c["value"] for c in cookies if c["name"] == "_abck"), "")
         captured["abck"] = abck
         print("_abck trusted:", "~0~" in abck)
+        print("ALL COOKIES:", [c["name"] for c in cookies])
 
         for frame in page.frames:
             try:
                 jw = frame.evaluate("() => localStorage.getItem('jwsh') || sessionStorage.getItem('jwsh')")
                 if jw and not captured["jwsh"]:
                     captured["jwsh"] = jw
+                    print("JWSH FOUND:", jw[:60])
             except Exception:
                 pass
 
         captured["ws"] = page.evaluate("""() => performance.getEntriesByType('resource')
             .map(e => e.name)
             .filter(n => n.startsWith('wss://') || n.startsWith('ws://'))""")
+        print("WS:", captured["ws"][:5])
 
         if captured["js"]:
             resp = ctx.request.get(captured["js"], timeout=30000)
