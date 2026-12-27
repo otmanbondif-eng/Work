@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from playwright_stealth import stealth_sync
+from playwright_stealth import Stealth
 
 MELBET_URL = "https://melbet-ma.com/en/games/apple-of-fortune"
 
